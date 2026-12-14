@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo 'Checking job kit tools'
+missing=()
+for tool in python3 git gh; do
+  command -v "$tool" >/dev/null || missing+=("$tool")
+done
+command -v pdftotext >/dev/null || missing+=(poppler-utils)
+
+if ((${#missing[@]})); then
+  echo "Installing ${missing[*]}"
+  time sudo apt-get update
+  time sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
+fi
+
+python3 -c 'import sys; sys.version_info >= (3, 10) or sys.exit("Python 3.10+ required")'
+echo "Job kit tools ready in ${SECONDS}s"
